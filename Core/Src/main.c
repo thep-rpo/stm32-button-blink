@@ -179,9 +179,24 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
-	if(GPIO_Pin == GPIO_PIN_0) {
-		HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1);
+
+	// static variable that remembers its value even after the function finishes
+	static uint32_t last_interrupt_time = 0;
+
+	// grab the current system uptime in ms
+	uint32_t interrupt_time = HAL_GetTick();
+
+	// if it has been less than 200 ms since the last press, it's just a bounce, ignore it
+	if (interrupt_time - last_interrupt_time > 200) {
+
+		if (GPIO_Pin == GPIO_PIN_0) {
+			// toggle the external LED on PA1
+			HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1);
+		}
 	}
+
+	// update the timer for the next physical press
+	last_interrupt_time = interrupt_time;
 }
 /* USER CODE END 4 */
 
